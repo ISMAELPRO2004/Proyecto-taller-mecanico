@@ -1,24 +1,29 @@
 <template>
-  <section class="relative overflow-hidden rounded-2xl border border-lyer-accent/25 bg-gradient-to-r from-lyer-green via-[#301050] to-lyer-ink p-6 shadow-xl sm:p-7">
+  <button
+    type="button"
+    class="group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl border-2 border-lyer-accent/50 bg-gradient-to-r from-lyer-green via-[#301050] to-lyer-ink p-5 text-left shadow-xl shadow-lyer-green/15 transition-all duration-200 hover:border-lyer-accent hover:shadow-lyer-accent/20 active:scale-[0.99] sm:p-6"
+    @click="$router.push('/ordenes/nueva')"
+  >
     <div class="mesh-pattern pointer-events-none absolute inset-0 opacity-40" />
-    <div class="pointer-events-none absolute -bottom-10 -right-10 h-72 w-72 rounded-full bg-lyer-accent/10 blur-3xl" />
-    <div class="relative z-10 flex flex-col justify-between gap-5 md:flex-row md:items-center">
-      <div class="max-w-2xl space-y-1.5">
-        <h2 class="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
-          ¿Nueva entrada?
-        </h2>
-        <p class="text-sm leading-relaxed text-lyer-soft/90">
-          Registra un vehículo y genera su orden de trabajo.
-        </p>
-      </div>
-      <button
-        type="button"
-        class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-5 py-3 font-display text-sm font-bold tracking-wide text-slate-900 shadow-lg transition-transform hover:bg-lyer-soft active:scale-95"
-        @click="$router.push('/ordenes/nueva')"
+    <div class="pointer-events-none absolute -bottom-10 -right-10 h-72 w-72 rounded-full bg-lyer-accent/15 blur-3xl transition-opacity group-hover:opacity-90" />
+
+    <div class="relative z-10 flex items-center gap-4 sm:gap-5">
+      <span
+        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-2xl font-black leading-none text-lyer-green shadow-md transition-transform duration-200 group-hover:scale-105 sm:h-14 sm:w-14 sm:text-3xl"
       >
-        <span class="text-base font-black leading-none text-lyer-green">+</span>
-        Crear orden
-      </button>
+        +
+      </span>
+
+      <span class="font-display text-lg font-extrabold leading-snug tracking-tight text-white sm:text-xl md:text-2xl">
+        Registrar vehículo nuevo - Nueva orden
+      </span>
     </div>
-  </section>
+
+    <span
+      aria-hidden="true"
+      class="relative z-10 hidden shrink-0 text-xl font-bold text-white/80 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-white sm:inline-block"
+    >
+      →
+    </span>
+  </button>
 </template>

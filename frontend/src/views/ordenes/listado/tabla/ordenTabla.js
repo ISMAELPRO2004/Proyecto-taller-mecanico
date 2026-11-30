@@ -15,11 +15,35 @@ export const pillEstado = (estado) => PILLS[estado] || 'border-slate-600 bg-slat
 
 export const etiquetaEstado = labelEstadoOrden;
 
-export const fechaOrden = (orden) => {
-  const valor = orden?.fechaCreacion;
-  if (!valor) return '—';
+const parsearFechaLocal = (valor) => {
+  if (!valor) return null;
+  if (typeof valor === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(valor.trim())) {
+    return new Date(`${valor.trim()}T00:00:00`);
+  }
   const fecha = new Date(valor);
-  return Number.isNaN(fecha.getTime()) ? '—' : fecha.toLocaleDateString('es-PE');
+  return Number.isNaN(fecha.getTime()) ? null : fecha;
+};
+
+export const esFechaHoy = (orden) => {
+  const fecha = parsearFechaLocal(orden?.fechaCreacion);
+  if (!fecha) return false;
+  const hoy = new Date();
+  return (
+    fecha.getDate() === hoy.getDate() &&
+    fecha.getMonth() === hoy.getMonth() &&
+    fecha.getFullYear() === hoy.getFullYear()
+  );
+};
+
+export const fechaOrden = (orden) => {
+  const fecha = parsearFechaLocal(orden?.fechaCreacion);
+  if (!fecha) return '—';
+  if (esFechaHoy(orden)) return 'HOY';
+
+  const dia = String(fecha.getDate()).padStart(2, '0');
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const anio = String(fecha.getFullYear()).slice(-2);
+  return `${dia}/${mes}/${anio}`;
 };
 
 export const montoOrden = (orden) => Number(orden?.totalFinal || 0).toLocaleString('es-PE', {

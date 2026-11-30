@@ -1,67 +1,68 @@
 <script setup>
-import { Lock } from 'lucide-vue-next';
 import AccionesOrden from './AccionesOrden.vue';
 import { useTablaOrdenes } from './useTablaOrdenes.js';
 import {
   fechaOrden,
-  vehiculoOrden,
+  esFechaHoy,
   nombreClienteOrden,
   pillEstado,
   etiquetaEstado,
-  montoOrden,
 } from './ordenTabla.js';
 
 defineProps({
   orden: { type: Object, required: true },
-  verPrecios: { type: Boolean, default: false },
   imprimiendoId: { type: [Number, String, null], default: null },
 });
 
 defineEmits(['verDetalle', 'imprimir', 'editar', 'eliminar', 'aceptar', 'factura', 'cancelar']);
 
-const { ordenBloqueada, recepcionPendiente, verFacturaPendiente } = useTablaOrdenes();
+const { recepcionPendiente, verFacturaPendiente } = useTablaOrdenes();
 </script>
 
 <template>
   <tr class="transition-colors hover:bg-white/5">
-    <td class="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-lyer-muted">{{ fechaOrden(orden) }}</td>
     <td class="whitespace-nowrap px-4 py-3.5">
-      <div class="flex items-center gap-1.5">
-        <Lock v-if="ordenBloqueada(orden)" class="h-3.5 w-3.5 shrink-0 text-slate-500" />
-        <span class="font-mono text-xs font-bold tracking-wide text-lyer-fg">{{ orden.numeroOrden }}</span>
-      </div>
+      <span class="inline-block rounded-md border border-lyer-linea/60 bg-lyer-fondo px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-lyer-fg">
+        {{ orden.placa }}
+      </span>
     </td>
-    <td class="px-4 py-3.5">
-      <div class="flex items-center gap-2">
-        <span class="rounded-md border border-lyer-linea/60 bg-lyer-fondo px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-lyer-fg">
-          {{ orden.placa }}
-        </span>
-        <span class="max-w-[180px] truncate text-xs font-medium uppercase text-lyer-muted" :title="vehiculoOrden(orden)">
-          {{ vehiculoOrden(orden) || '—' }}
-        </span>
-      </div>
-    </td>
-    <td class="whitespace-nowrap px-4 py-3.5 font-semibold text-lyer-fg">{{ nombreClienteOrden(orden) }}</td>
+
     <td class="px-4 py-3.5">
       <div class="flex flex-wrap items-center gap-1.5">
-        <span :class="['rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider', pillEstado(orden.estado)]">
+        <span :class="['whitespace-nowrap rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider', pillEstado(orden.estado)]">
           {{ etiquetaEstado(orden.estado) }}
         </span>
         <span
           v-if="recepcionPendiente(orden)"
-          class="rounded-md border border-amber-500/35 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-amber-200"
-        >Pendiente a terminar</span>
+          class="whitespace-nowrap rounded-md border border-amber-500/35 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-amber-200"
+        >
+          Pendiente a terminar
+        </span>
         <span
           v-if="verFacturaPendiente(orden)"
-          class="rounded-md border border-amber-500/35 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-amber-200"
-        >Factura pendiente</span>
+          class="whitespace-nowrap rounded-md border border-amber-500/35 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-amber-200"
+        >
+          Factura pendiente
+        </span>
       </div>
     </td>
-    <td v-if="verPrecios" class="whitespace-nowrap px-4 py-3.5 text-right font-mono text-xs font-semibold">
-      <span :class="Number(orden.totalFinal) > 0 ? 'font-bold text-lyer-fg' : 'text-lyer-muted'">
-        S/ {{ montoOrden(orden) }}
+
+    <td class="whitespace-nowrap px-4 py-3.5 font-semibold text-lyer-fg">
+      {{ nombreClienteOrden(orden) }}
+    </td>
+
+    <td class="whitespace-nowrap px-4 py-3.5 font-mono text-xs">
+      <span
+        v-if="esFechaHoy(orden)"
+        class="rounded-md border border-lyer-accent/40 bg-lyer-accent/15 px-2 py-0.5 font-bold tracking-wider text-lyer-accent"
+      >
+        {{ fechaOrden(orden) }}
+      </span>
+      <span v-else class="text-lyer-muted">
+        {{ fechaOrden(orden) }}
       </span>
     </td>
+
     <td class="px-4 py-3.5">
       <AccionesOrden
         :orden="orden"

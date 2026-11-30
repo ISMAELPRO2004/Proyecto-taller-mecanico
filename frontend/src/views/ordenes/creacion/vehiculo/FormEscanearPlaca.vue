@@ -151,9 +151,11 @@ onBeforeUnmount(() => {
   <section class="space-y-5 rounded-2xl border border-lyer-linea/45 bg-lyer-card/90 p-5 shadow-[0_8px_30px_rgba(0,0,0,0.35)] sm:p-8">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h2 class="font-display text-xl font-bold uppercase tracking-tight text-lyer-fg">Escanear placa</h2>
-        <p class="mt-1 text-xs text-lyer-muted sm:text-sm">
-          Encuadra la placa, toma la foto y confirma los dígitos.
+        <h2 class="font-display text-xl font-bold uppercase tracking-tight text-lyer-fg">
+          Escanear placa
+        </h2>
+        <p class="mt-1 text-xs leading-relaxed text-lyer-muted sm:text-sm">
+          <span class="font-semibold text-amber-300">Importante:</span> la cámara tiene que estar a la altura de la placa y evitar inclinamientos.
         </p>
       </div>
     </div>

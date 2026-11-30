@@ -1,6 +1,6 @@
 <script setup>
-import { ref } from 'vue';
-import { Car, Plus, Edit3 } from 'lucide-vue-next';
+import { ref, computed, watch, nextTick } from 'vue';
+import { Car, Plus, Edit3, Search, X, Check } from 'lucide-vue-next';
 
 const props = defineProps({
   vehiculo: { type: Object, required: true },
@@ -11,12 +11,103 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['update:vehiculo', 'crear-marca', 'editar']);
+
+const busquedaMarca = ref('');
+const mostrarSugerencias = ref(false);
+const marcaInputRef = ref(null);
 const nuevaMarca = ref('');
 const mostrandoNueva = ref(false);
+let ignorarSyncVacio = false;
 
 const patch = (campo, valor) => {
   if (props.bloqueado) return;
   emit('update:vehiculo', { ...props.vehiculo, [campo]: valor });
+};
+
+watch(
+  () => [props.vehiculo.marcaId, props.marcas],
+  ([nuevoId]) => {
+    if (!nuevoId) {
+      if (ignorarSyncVacio) {
+        ignorarSyncVacio = false;
+        return;
+      }
+      busquedaMarca.value = '';
+      return;
+    }
+    const encontrada = props.marcas.find((m) => String(m.id) === String(nuevoId));
+    if (encontrada) {
+      busquedaMarca.value = encontrada.nombre;
+    }
+  },
+  { immediate: true }
+);
+
+const qMarca = computed(() => busquedaMarca.value.trim().toLowerCase());
+
+const marcasFiltradas = computed(() => {
+  if (!qMarca.value) return props.marcas;
+  return props.marcas.filter((m) => m.nombre.toLowerCase().includes(qMarca.value));
+});
+
+const marcaExacta = computed(() => {
+  if (!qMarca.value) return null;
+  return props.marcas.find((m) => m.nombre.trim().toLowerCase() === qMarca.value) || null;
+});
+
+const onInputMarca = (e) => {
+  if (props.bloqueado) return;
+  busquedaMarca.value = e.target.value;
+  mostrarSugerencias.value = true;
+
+  if (props.vehiculo.marcaId) {
+    const actual = props.marcas.find((m) => String(m.id) === String(props.vehiculo.marcaId));
+    if (!actual || actual.nombre.trim().toLowerCase() !== qMarca.value) {
+      ignorarSyncVacio = true;
+      patch('marcaId', '');
+    }
+  }
+};
+
+const elegirMarca = (marca) => {
+  busquedaMarca.value = marca.nombre;
+  mostrarSugerencias.value = false;
+  patch('marcaId', marca.id);
+};
+
+const limpiarBusquedaMarca = async () => {
+  busquedaMarca.value = '';
+  mostrarSugerencias.value = true;
+  if (props.vehiculo.marcaId) {
+    ignorarSyncVacio = true;
+    patch('marcaId', '');
+  }
+  await nextTick();
+  marcaInputRef.value?.focus();
+};
+
+const onEnterMarca = () => {
+  if (marcaExacta.value) {
+    elegirMarca(marcaExacta.value);
+  } else if (marcasFiltradas.value.length === 1) {
+    elegirMarca(marcasFiltradas.value[0]);
+  }
+};
+
+const ocultarSugerencias = () => {
+  setTimeout(() => {
+    mostrarSugerencias.value = false;
+    if (!props.vehiculo.marcaId && marcaExacta.value) {
+      elegirMarca(marcaExacta.value);
+    }
+  }, 160);
+};
+
+const crearMarcaDesdeBusqueda = () => {
+  const nombre = busquedaMarca.value.trim();
+  if (!nombre || props.bloqueado) return;
+  mostrarSugerencias.value = false;
+  emit('crear-marca', nombre);
 };
 
 const crearMarca = () => {
@@ -62,15 +153,74 @@ const campo = 'h-12 w-full rounded-xl border border-lyer-linea/50 bg-lyer-fondo 
           <span class="text-lyer-accent">*</span>
         </label>
         <div class="flex items-center gap-2">
-          <select
-            :value="vehiculo.marcaId"
-            :disabled="bloqueado"
-            :class="[campo, errores.marcaId ? 'border-rose-400' : '']"
-            @change="patch('marcaId', $event.target.value)"
-          >
-            <option value="">Seleccione marca</option>
-            <option v-for="m in marcas" :key="m.id" :value="m.id">{{ m.nombre }}</option>
-          </select>
+          <div :class="['relative min-w-0 flex-1', mostrarSugerencias && !bloqueado && 'z-20']">
+            <Search
+              v-if="!bloqueado"
+              class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-lyer-cyan"
+            />
+            <input
+              ref="marcaInputRef"
+              :value="busquedaMarca"
+              :disabled="bloqueado"
+              autocomplete="off"
+              placeholder="Buscar marca (ej: Toyota, Kia...)"
+              :class="[
+                campo,
+                !bloqueado ? 'pl-10 pr-9' : '',
+                errores.marcaId ? 'border-rose-400 focus:border-rose-400' : '',
+              ]"
+              @input="onInputMarca"
+              @focus="!bloqueado && (mostrarSugerencias = true)"
+              @blur="ocultarSugerencias"
+              @keydown.enter.prevent="onEnterMarca"
+            />
+            <button
+              v-if="busquedaMarca && !bloqueado"
+              type="button"
+              title="Limpiar búsqueda"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-lyer-muted hover:text-lyer-fg"
+              @mousedown.prevent="limpiarBusquedaMarca"
+            >
+              <X class="h-4 w-4" />
+            </button>
+
+            <div
+              v-if="mostrarSugerencias && !bloqueado"
+              class="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-lyer-linea/50 bg-lyer-fondo shadow-xl"
+            >
+              <button
+                v-for="m in marcasFiltradas"
+                :key="m.id"
+                type="button"
+                class="flex w-full items-center justify-between gap-2 border-b border-lyer-linea/30 px-3.5 py-2.5 text-left transition-colors last:border-0 hover:bg-lyer-hover"
+                @mousedown.prevent="elegirMarca(m)"
+              >
+                <span class="truncate text-sm font-semibold text-lyer-fg">{{ m.nombre }}</span>
+                <Check
+                  v-if="String(vehiculo.marcaId) === String(m.id)"
+                  class="h-4 w-4 shrink-0 text-lyer-cyan"
+                />
+              </button>
+
+              <p
+                v-if="marcasFiltradas.length === 0 && !qMarca"
+                class="px-3.5 py-3 text-xs text-lyer-muted"
+              >
+                No hay marcas registradas.
+              </p>
+
+              <button
+                v-if="qMarca && !marcaExacta"
+                type="button"
+                class="flex w-full items-center gap-2 border-t border-lyer-linea/40 bg-lyer-panel/60 px-3.5 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-lyer-cyan hover:bg-lyer-hover"
+                @mousedown.prevent="crearMarcaDesdeBusqueda"
+              >
+                <Plus class="h-4 w-4 shrink-0" />
+                Crear marca “{{ busquedaMarca.trim() }}”
+              </button>
+            </div>
+          </div>
+
           <button
             v-if="!bloqueado"
             type="button"

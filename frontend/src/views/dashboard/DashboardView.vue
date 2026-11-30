@@ -12,12 +12,8 @@ const { cargando, ordenes, stats, ordenesRecientes, mesSeleccionado } = useDashb
 <template>
   <div class="w-full space-y-5 animate-fade-in">
     <EncabezadoDashboard />
+
     <CtaNuevaOrden />
-    <StatsGrid
-      :stats="stats"
-      :cargando="cargando"
-      v-model:mes-seleccionado="mesSeleccionado"
-    />
 
     <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:items-stretch">
       <TablaOrdenesRecientes
@@ -28,5 +24,11 @@ const { cargando, ordenes, stats, ordenesRecientes, mesSeleccionado } = useDashb
       />
       <PanelAccesosRapidos class="lg:col-span-4 lg:h-full" />
     </div>
+
+    <StatsGrid
+      :stats="stats"
+      :cargando="cargando"
+      v-model:mes-seleccionado="mesSeleccionado"
+    />
   </div>
 </template>

@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue';
 import { useRecepcionOrden } from './composables/useRecepcionOrden.js';
 import EncabezadoOrdenForm from '../compartido/EncabezadoOrdenForm.vue';
 import PasosRecepcion from './pasos/PasosRecepcion.vue';
@@ -20,6 +21,14 @@ const {
   puedeQuitarRegistro, subiendoFoto, alElegirFoto, quitarRegistro, guardando,
   completarBorrador,
 } = useRecepcionOrden();
+
+const escaneoMovilActivo = computed(() =>
+  paso.value === 1 &&
+  modoEntrada.value === 'escanear' &&
+  !placaConsultada.value &&
+  !ordenId.value &&
+  !editandoVehiculo.value
+);
 </script>
 
 <template>
@@ -31,7 +40,12 @@ const {
       @back="router.back()"
     />
 
-    <PasosRecepcion :paso="paso" :max-paso="pasoAlcanzado" @ir="irAPaso" />
+    <PasosRecepcion
+      v-if="!escaneoMovilActivo"
+      :paso="paso"
+      :max-paso="pasoAlcanzado"
+      @ir="irAPaso"
+    />
 
     <div
       v-if="ordenId && pasoRecepcion != null"
@@ -128,6 +142,13 @@ const {
         @quitar-foto="quitarRegistro"
         @atras="irAPaso(2)"
         @finalizar="completarBorrador"
+      />
+
+      <PasosRecepcion
+        v-if="escaneoMovilActivo"
+        :paso="paso"
+        :max-paso="pasoAlcanzado"
+        @ir="irAPaso"
       />
     </template>
   </div>
