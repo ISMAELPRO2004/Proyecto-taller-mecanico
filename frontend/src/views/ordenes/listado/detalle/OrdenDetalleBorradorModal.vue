@@ -1,6 +1,6 @@
 <script setup>
-import { computed } from 'vue';
-import { X, User, Car, FileText, Camera, Clock, ClipboardList, AlertTriangle } from 'lucide-vue-next';
+import { ref, computed } from 'vue';
+import { X, User, Car, FileText, Camera, Clock, ClipboardList, AlertTriangle, Eye } from 'lucide-vue-next';
 import { labelEstadoOrden } from '../../../../constants/estadosOrden.js';
 import { useCargaDetalleOrden } from './useCargaDetalleOrden.js';
 
@@ -10,7 +10,8 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['close', 'continuar']);
-const { orden, loading, fotos } = useCargaDetalleOrden(props, ['registro']);
+const { orden, loading, fotos } = useCargaDetalleOrden(props, ['registro', 'solicitud']);
+const fotoSolicitudAbierta = ref(false);
 
 const fechaIngreso = computed(() => {
   const valor = orden.value?.fechaCreacion;
@@ -166,9 +167,20 @@ const ingresoObservado = computed(() => orden.value?.estadoIngreso === 'OBSERVAD
                 </p>
                 <p class="mt-1 text-sm leading-relaxed text-lyer-fg">{{ orden.observacionIngreso }}</p>
               </div>
-              <div v-if="orden.descripcionInformal" class="rounded-lg border-l-2 border-lyer-cyan bg-lyer-fondo px-4 py-3">
-                <p class="text-[10px] font-semibold uppercase tracking-widest text-lyer-muted">Solicitud del cliente</p>
-                <p class="mt-1 text-sm leading-relaxed text-lyer-fg">{{ orden.descripcionInformal }}</p>
+              <div v-if="orden.descripcionInformal || fotos.solicitud" class="rounded-lg border-l-2 border-lyer-cyan bg-lyer-fondo px-4 py-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="text-[10px] font-semibold uppercase tracking-widest text-lyer-muted">Solicitud del cliente</p>
+                  <button
+                    v-if="fotos.solicitud"
+                    type="button"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-lyer-cyan/40 bg-lyer-cyan/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-lyer-cyan hover:bg-lyer-cyan/20"
+                    @click="fotoSolicitudAbierta = true"
+                  >
+                    <Eye class="h-3.5 w-3.5" />
+                    Ver foto de solicitud
+                  </button>
+                </div>
+                <p v-if="orden.descripcionInformal" class="mt-1 text-sm leading-relaxed text-lyer-fg">{{ orden.descripcionInformal }}</p>
               </div>
               <p v-else class="text-sm text-slate-500">Aún no hay solicitud escrita.</p>
               <p v-if="orden.creador?.nombreCompleto" class="font-mono text-[11px] text-slate-500">
@@ -212,4 +224,33 @@ const ingresoObservado = computed(() => orden.value?.estadoIngreso === 'OBSERVAD
       </footer>
     </div>
   </div>
+  <Teleport to="body">
+    <div
+      v-if="fotoSolicitudAbierta && fotos.solicitud"
+      class="fixed inset-0 z-[1100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+      @click.self="fotoSolicitudAbierta = false"
+    >
+      <div class="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-lyer-linea/60 bg-lyer-panel shadow-2xl">
+        <div class="flex items-center justify-between gap-3 border-b border-lyer-linea/50 bg-lyer-barra px-4 py-3">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-lyer-fg">
+            Foto de solicitud · {{ orden?.numeroOrden }}
+          </span>
+          <button
+            type="button"
+            class="flex h-8 w-8 items-center justify-center rounded-lg border border-lyer-linea/50 bg-lyer-fondo text-lyer-muted hover:text-lyer-fg"
+            @click="fotoSolicitudAbierta = false"
+          >
+            <X class="h-4 w-4" />
+          </button>
+        </div>
+        <div class="overflow-auto bg-lyer-hueco p-3">
+          <img
+            :src="fotos.solicitud"
+            alt="Foto de solicitud del cliente"
+            class="mx-auto max-h-[76vh] w-auto rounded-xl object-contain"
+          />
+        </div>
+      </div>
+    </div>
+  </Teleport>
 </template>

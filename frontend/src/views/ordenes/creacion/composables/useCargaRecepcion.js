@@ -64,6 +64,8 @@ export function useCargaRecepcion(ctx) {
     else paso.value = 3;
 
     await ctx.cargarFotoRegistro(orden.id, orden.fotoRegistro);
+    form.value.fotoSolicitud = orden.fotoSolicitud || '';
+    await ctx.cargarFotoSolicitud(orden.id, orden.fotoSolicitud);
     recordarGuardado();
   };
 

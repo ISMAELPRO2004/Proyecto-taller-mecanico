@@ -43,9 +43,14 @@ export function crearEstadoRecepcion() {
   const historialOrdenes = ref([]);
   const placaConsultada = ref(false);
   const esAdmin = computed(() => auth.usuario?.rol === 'ADMIN');
+
   const fotoSrc = ref('');
   const archivoRegistro = ref(null);
   const subiendoFoto = ref(false);
+
+  const fotoSolicitudSrc = ref('');
+  const archivoSolicitud = ref(null);
+  const subiendoFotoSolicitud = ref(false);
 
   const paso = ref(1);
   const pasoRecepcion = ref(null);
@@ -74,6 +79,7 @@ export function crearEstadoRecepcion() {
     estadoIngreso: 'ACEPTADO',
     observacionIngreso: '',
     fotoRegistro: '',
+    fotoSolicitud: '',
   });
 
   const errores = ref({});
@@ -108,6 +114,10 @@ export function crearEstadoRecepcion() {
   );
   const puedeQuitarRegistro = computed(() =>
     !!archivoRegistro.value || (esAdmin.value && !!form.value.fotoRegistro)
+  );
+  const puedeCambiarSolicitud = computed(() => true);
+  const puedeQuitarSolicitud = computed(() =>
+    !!archivoSolicitud.value || !!form.value.fotoSolicitud
   );
 
   const resumenVehiculo = computed(() => {
@@ -146,6 +156,7 @@ export function crearEstadoRecepcion() {
   };
 
   const claveFoto = () => String(ordenId.value || 'nueva');
+  const claveFotoSolicitud = () => `${ordenId.value || 'nueva'}-solicitud`;
 
   return {
     route,
@@ -163,6 +174,9 @@ export function crearEstadoRecepcion() {
     fotoSrc,
     archivoRegistro,
     subiendoFoto,
+    fotoSolicitudSrc,
+    archivoSolicitud,
+    subiendoFotoSolicitud,
     paso,
     pasoRecepcion,
     vehiculoEditable,
@@ -188,10 +202,13 @@ export function crearEstadoRecepcion() {
     nombreClienteBloqueado,
     puedeCambiarRegistro,
     puedeQuitarRegistro,
+    puedeCambiarSolicitud,
+    puedeQuitarSolicitud,
     resumenVehiculo,
     resumenCliente,
     pasoAlcanzado,
     recordarGuardado,
     claveFoto,
+    claveFotoSolicitud,
   };
 }

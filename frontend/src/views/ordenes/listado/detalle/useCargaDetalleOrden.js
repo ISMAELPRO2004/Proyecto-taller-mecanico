@@ -1,15 +1,22 @@
 import { ref, watch } from 'vue';
 import { ordenService } from '../../../../services/ordenService.js';
 
-export function useCargaDetalleOrden(props, tiposFoto = ['registro', 'desarrollo']) {
+const campoPorTipo = {
+  registro: 'fotoRegistro',
+  solicitud: 'fotoSolicitud',
+  desarrollo: 'fotoDesarrollo',
+};
+
+export function useCargaDetalleOrden(props, tiposFoto = ['registro', 'solicitud', 'desarrollo']) {
   const orden = ref(null);
   const loading = ref(false);
-  const fotos = ref({ registro: '', desarrollo: '' });
+  const fotos = ref({ registro: '', solicitud: '', desarrollo: '' });
 
   const revocarFotos = () => {
-    if (fotos.value.registro) URL.revokeObjectURL(fotos.value.registro);
-    if (fotos.value.desarrollo) URL.revokeObjectURL(fotos.value.desarrollo);
-    fotos.value = { registro: '', desarrollo: '' };
+    Object.values(fotos.value).forEach((url) => {
+      if (url) URL.revokeObjectURL(url);
+    });
+    fotos.value = { registro: '', solicitud: '', desarrollo: '' };
   };
 
   const cargarFoto = async (tipo, ruta) => {
@@ -29,10 +36,7 @@ export function useCargaDetalleOrden(props, tiposFoto = ['registro', 'desarrollo
     try {
       orden.value = await ordenService.obtener(props.ordenId);
       await Promise.all(
-        tiposFoto.map((tipo) => {
-          const ruta = tipo === 'registro' ? orden.value.fotoRegistro : orden.value.fotoDesarrollo;
-          return cargarFoto(tipo, ruta);
-        })
+        tiposFoto.map((tipo) => cargarFoto(tipo, orden.value[campoPorTipo[tipo]]))
       );
     } catch (error) {
       console.error('Error al cargar detalle:', error);

@@ -18,7 +18,8 @@ const {
   puedeEditarClienteUI, aplicarCliente, empezarEditarClienteEnPaso, cambiarCliente,
   editandoCliente, clienteConfirmado, cancelarEdicionCliente, irAPaso, guardarPasoCliente,
   resumenCliente, recepcionCompleta, irAEditarCliente, fotoSrc, puedeCambiarRegistro,
-  puedeQuitarRegistro, subiendoFoto, alElegirFoto, quitarRegistro, guardando,
+  puedeQuitarRegistro, subiendoFoto, alElegirFoto, quitarRegistro, guardando, fotoSolicitudSrc, puedeCambiarSolicitud, puedeQuitarSolicitud,
+  subiendoFotoSolicitud, alElegirFotoSolicitud, quitarSolicitud,
   completarBorrador,
 } = useRecepcionOrden();
 
@@ -131,6 +132,12 @@ const escaneoMovilActivo = computed(() =>
         :subiendo-foto="subiendoFoto"
         :recepcion-completa="recepcionCompleta"
         :guardando="guardando"
+        :foto-solicitud-src="fotoSolicitudSrc"
+        :puede-cambiar-solicitud="puedeCambiarSolicitud"
+        :puede-quitar-solicitud="puedeQuitarSolicitud"
+        :subiendo-foto-solicitud="subiendoFotoSolicitud"
+        @seleccionar-foto-solicitud="alElegirFotoSolicitud"
+        @quitar-foto-solicitud="quitarSolicitud"
         @editar-vehiculo="irAEditarVehiculo"
         @cambiar-vehiculo="cambiarVehiculo"
         @editar-cliente="irAEditarCliente"

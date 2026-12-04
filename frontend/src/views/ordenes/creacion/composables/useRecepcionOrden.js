@@ -55,6 +55,7 @@ export function useRecepcionOrden() {
     window.removeEventListener('beforeunload', ctx.alOcultarPagina);
     document.removeEventListener('visibilitychange', ctx.alCambiarVisibilidad);
     if (ctx.fotoSrc.value) URL.revokeObjectURL(ctx.fotoSrc.value);
+    if (ctx.fotoSolicitudSrc.value) URL.revokeObjectURL(ctx.fotoSolicitudSrc.value);
   });
 
   return {
@@ -114,6 +115,13 @@ export function useRecepcionOrden() {
     archivoRegistro: ctx.archivoRegistro,
     alElegirFoto: recepcion.alElegirFoto,
     quitarRegistro: recepcion.quitarRegistro,
+    fotoSolicitudSrc: ctx.fotoSolicitudSrc,
+    puedeCambiarSolicitud: ctx.puedeCambiarSolicitud,
+    puedeQuitarSolicitud: ctx.puedeQuitarSolicitud,
+    subiendoFotoSolicitud: ctx.subiendoFotoSolicitud,
+    archivoSolicitud: ctx.archivoSolicitud,
+    alElegirFotoSolicitud: recepcion.alElegirFotoSolicitud,
+    quitarSolicitud: recepcion.quitarSolicitud,
     guardando: ctx.guardando,
     completarBorrador: recepcion.completarBorrador,
   };

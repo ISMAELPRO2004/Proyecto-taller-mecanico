@@ -112,8 +112,9 @@ model OrdenTrabajo {
 
   // Evidencia Fotográfica
   fotoRegistro   String? // Inmutable. Se toma al crear la orden.
+  fotoSolicitud  String? // Opcional. Hoja o documento de solicitud del cliente.
   fotoDesarrollo String? // Mutable. Se sobreescribe durante el proceso.
-
+  
   // Estado y Flujo
   estado      EstadoOrden @default(EN_ESPERA)
   estaCerrada Boolean     @default(false)

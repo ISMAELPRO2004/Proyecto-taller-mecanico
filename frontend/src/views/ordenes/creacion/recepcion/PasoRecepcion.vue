@@ -17,6 +17,10 @@ defineProps({
   puedeCambiarRegistro: { type: Boolean, default: false },
   puedeQuitarRegistro: { type: Boolean, default: false },
   subiendoFoto: { type: Boolean, default: false },
+  fotoSolicitudSrc: { type: String, default: '' },
+  puedeCambiarSolicitud: { type: Boolean, default: false },
+  puedeQuitarSolicitud: { type: Boolean, default: false },
+  subiendoFotoSolicitud: { type: Boolean, default: false },
   recepcionCompleta: { type: Boolean, default: false },
   guardando: { type: Boolean, default: false },
 });
@@ -31,6 +35,8 @@ defineEmits([
   'update:observacionIngreso',
   'seleccionar-foto',
   'quitar-foto',
+  'seleccionar-foto-solicitud',
+  'quitar-foto-solicitud',
   'atras',
   'finalizar',
 ]);
@@ -57,6 +63,19 @@ defineEmits([
       @update:descripcion-informal="$emit('update:descripcionInformal', $event)"
       @update:estado-ingreso="$emit('update:estadoIngreso', $event)"
       @update:observacion-ingreso="$emit('update:observacionIngreso', $event)"
+    />
+
+    <CampoFoto
+      oscuro
+      titulo="Foto de solicitud del cliente (Opcional)"
+      ayuda="Adjunta la hoja o captura de solicitud enviada por el cliente o empresa."
+      detalle-vacio="JPG, PNG o WEBP, hasta 5 MB. Opcional si el cliente entregó una hoja o documento."
+      :src="fotoSolicitudSrc"
+      :puede-cambiar="puedeCambiarSolicitud"
+      :puede-quitar="puedeQuitarSolicitud"
+      :subiendo="subiendoFotoSolicitud"
+      @seleccionar="$emit('seleccionar-foto-solicitud', $event)"
+      @quitar="$emit('quitar-foto-solicitud')"
     />
 
     <CampoFoto

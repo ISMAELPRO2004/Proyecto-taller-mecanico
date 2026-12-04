@@ -13,11 +13,13 @@ import { includeOrdenDetalle } from './comun.js';
 
 const campoFoto = {
   registro: 'fotoRegistro',
+  solicitud: 'fotoSolicitud',
   desarrollo: 'fotoDesarrollo',
 };
 
 const etiquetaFoto = {
   registro: 'Foto de registro (ingreso)',
+  solicitud: 'Foto de solicitud del cliente',
   desarrollo: 'Foto de desarrollo (rotativa)',
 };
 
@@ -36,6 +38,7 @@ export const subirFotoOrden = async (id, tipo, file, req) => {
       estaCerrada: true,
       pasoRecepcion: true,
       fotoRegistro: true,
+      fotoSolicitud: true,
       fotoDesarrollo: true,
       numeroOrden: true,
     },
@@ -55,6 +58,10 @@ export const subirFotoOrden = async (id, tipo, file, req) => {
     const recepcionEnCurso = orden.estado === 'EN_ESPERA' && orden.pasoRecepcion != null;
     if (previa && !esAdmin && !recepcionEnCurso) {
       throw new ForbiddenError('La foto de registro ya fue tomada. Solo un administrador puede cambiarla.');
+    }
+  } else if (tipo === 'solicitud') {
+    if (orden.estado !== 'EN_ESPERA' && !esAdmin) {
+      throw new ForbiddenError('La foto de solicitud solo se adjunta en recepción o por un administrador.');
     }
   } else if (!puedeEditarDesarrollo(orden)) {
     throw new AppError(
@@ -103,7 +110,14 @@ export const quitarFotoOrden = async (id, tipo, req) => {
 
   const orden = await prisma.ordenTrabajo.findUnique({
     where: { id: parseInt(id) },
-    select: { id: true, estado: true, estaCerrada: true, fotoRegistro: true, fotoDesarrollo: true },
+    select: {
+      id: true,
+      estado: true,
+      estaCerrada: true,
+      fotoRegistro: true,
+      fotoSolicitud: true,
+      fotoDesarrollo: true,
+    },
   });
   if (!orden) throw new NotFoundError('Orden no encontrada');
   if (['TERMINADO', 'CANCELADO'].includes(orden.estado) || orden.estaCerrada) {
@@ -112,6 +126,9 @@ export const quitarFotoOrden = async (id, tipo, req) => {
   const esAdmin = req.user?.rol === 'ADMIN';
   if (tipo === 'registro' && !esAdmin) {
     throw new ForbiddenError('Solo un administrador puede quitar la foto de registro.');
+  }
+  if (tipo === 'solicitud' && orden.estado !== 'EN_ESPERA' && !esAdmin) {
+    throw new ForbiddenError('Solo un administrador puede quitar la foto de solicitud una vez aceptada la orden.');
   }
   if (tipo === 'desarrollo' && !puedeEditarDesarrollo(orden)) {
     throw new AppError('Ya no se puede quitar la foto de desarrollo.');
@@ -152,7 +169,7 @@ export const obtenerArchivoFoto = async (id, tipo) => {
   if (!TIPOS_FOTO.includes(tipo)) throw new AppError('Tipo de foto inválido');
   const orden = await prisma.ordenTrabajo.findUnique({
     where: { id: parseInt(id) },
-    select: { fotoRegistro: true, fotoDesarrollo: true },
+    select: { fotoRegistro: true, fotoSolicitud: true, fotoDesarrollo: true },
   });
   if (!orden) throw new NotFoundError('Orden no encontrada');
   const ruta = orden[campoFoto[tipo]];

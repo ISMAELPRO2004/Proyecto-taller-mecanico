@@ -18,7 +18,7 @@ const EXT_MIME = {
   webp: 'image/webp',
 };
 
-export const TIPOS_FOTO = ['registro', 'desarrollo'];
+export const TIPOS_FOTO = ['registro', 'solicitud', 'desarrollo'];
 
 const carpetaOrden = (ordenId) => path.join(uploadsRoot, 'ordenes', String(ordenId));
 

@@ -5,6 +5,10 @@ import { Camera, ImagePlus, Trash2, Lock } from 'lucide-vue-next';
 const props = defineProps({
   titulo: { type: String, required: true },
   ayuda: { type: String, default: '' },
+  detalleVacio: {
+    type: String,
+    default: 'JPG, PNG o WEBP, hasta 5 MB. Muestra la placa y el frente de la unidad.',
+  },
   src: { type: String, default: '' },
   puedeCambiar: { type: Boolean, default: false },
   puedeQuitar: { type: Boolean, default: false },
@@ -119,8 +123,8 @@ const quitar = () => {
         <p :class="oscuro ? 'text-xs font-bold uppercase tracking-widest text-lyer-muted' : 'text-[10px] font-bold uppercase tracking-widest'">
           {{ oscuro ? 'Sin foto registrada' : 'Sin foto' }}
         </p>
-        <p v-if="oscuro" class="mx-auto mt-1 max-w-md text-xs text-slate-500">
-          JPG, PNG o WEBP, hasta 5 MB. Muestra la placa y el frente de la unidad.
+        <p v-if="oscuro && detalleVacio" class="mx-auto mt-1 max-w-md text-xs text-slate-500">
+          {{ detalleVacio }}
         </p>
         <p v-if="error && !vista" class="mt-2 text-xs font-medium text-rose-300">{{ error }}</p>
       </div>
@@ -141,8 +145,8 @@ const quitar = () => {
         <button
           type="button"
           :class="oscuro
-          ? 'inline-flex h-11 flex-1 min-w-[8rem] items-center justify-center gap-2 rounded-xl border border-lyer-accent/40 bg-lyer-boton px-4 text-xs font-bold uppercase tracking-wider text-lyer-fg'
-          : 'btn btn-sm min-w-[8rem] flex-1 rounded-xl border-none bg-lyer-green text-lyer-fg'"
+            ? 'inline-flex h-11 flex-1 min-w-[8rem] items-center justify-center gap-2 rounded-xl border border-lyer-accent/40 bg-lyer-boton px-4 text-xs font-bold uppercase tracking-wider text-lyer-fg'
+            : 'btn btn-sm min-w-[8rem] flex-1 rounded-xl border-none bg-lyer-green text-lyer-fg'"
           :disabled="subiendo"
           @click="abrirCamara"
         >
@@ -153,8 +157,8 @@ const quitar = () => {
         <button
           type="button"
           :class="oscuro
-          ? 'inline-flex h-11 flex-1 min-w-[8rem] items-center justify-center gap-2 rounded-xl border border-lyer-linea/50 bg-lyer-hover px-4 text-xs font-semibold uppercase tracking-wider text-lyer-fg'
-          : 'btn btn-sm min-w-[8rem] flex-1 rounded-xl border border-emerald-100 bg-white text-lyer-green'"
+            ? 'inline-flex h-11 flex-1 min-w-[8rem] items-center justify-center gap-2 rounded-xl border border-lyer-linea/50 bg-lyer-hover px-4 text-xs font-semibold uppercase tracking-wider text-lyer-fg'
+            : 'btn btn-sm min-w-[8rem] flex-1 rounded-xl border border-emerald-100 bg-white text-lyer-green'"
           :disabled="subiendo"
           @click="abrirGaleria"
         >
@@ -188,7 +192,6 @@ const quitar = () => {
       </button>
     </div>
 
-    <!-- Galería / PC: sin capture → abre selector de archivos -->
     <input
       ref="inputGaleriaRef"
       type="file"
@@ -196,7 +199,6 @@ const quitar = () => {
       class="hidden"
       @change="onArchivo"
     />
-    <!-- Celular: capture pide la cámara trasera -->
     <input
       ref="inputCamaraRef"
       type="file"
