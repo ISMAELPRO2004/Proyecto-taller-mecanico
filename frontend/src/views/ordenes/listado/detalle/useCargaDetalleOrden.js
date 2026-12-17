@@ -20,10 +20,11 @@ export function useCargaDetalleOrden(props, tiposFoto = ['registro', 'solicitud'
   };
 
   const cargarFoto = async (tipo, ruta) => {
+    if (fotos.value[tipo]) URL.revokeObjectURL(fotos.value[tipo]);
+    fotos.value[tipo] = '';
     if (!ruta || !props.ordenId) return;
     try {
       const blob = await ordenService.descargarFoto(props.ordenId, tipo);
-      if (fotos.value[tipo]) URL.revokeObjectURL(fotos.value[tipo]);
       fotos.value[tipo] = URL.createObjectURL(blob);
     } catch {
       fotos.value[tipo] = '';

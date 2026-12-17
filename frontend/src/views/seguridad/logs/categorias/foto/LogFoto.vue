@@ -31,7 +31,7 @@ const marca = computed(() => MOVIMIENTO[clave.value]);
     <div class="space-y-4 rounded-xl border border-lyer-linea/45 bg-lyer-fondo p-4">
       <p class="text-sm font-semibold uppercase text-lyer-fg">{{ imagen }}</p>
       <p class="font-mono text-[10px] uppercase tracking-widest text-lyer-muted">
-        {{ tipoFoto === 'registro' ? 'Foto inicial de ingreso' : 'Foto de desarrollo' }}
+        {{ { registro: 'Foto inicial de ingreso', solicitud: 'Foto de solicitud del cliente', desarrollo: 'Foto de desarrollo' }[tipoFoto] || 'Foto' }}
       </p>
 
       <div v-if="cargando" class="py-8 text-center">

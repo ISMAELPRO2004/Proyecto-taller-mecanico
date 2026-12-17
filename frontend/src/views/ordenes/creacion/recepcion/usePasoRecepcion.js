@@ -105,11 +105,13 @@ export function usePasoRecepcion(ctx) {
   };
 
   const quitarRegistro = async () => {
+    const habiaPendiente = !!archivoRegistro.value;
     archivoRegistro.value = null;
     await borrarFotoLocal(claveFoto()).catch(() => {});
-    if (!form.value.fotoRegistro && fotoSrc.value?.startsWith('blob:')) {
-      URL.revokeObjectURL(fotoSrc.value);
-      fotoSrc.value = '';
+    if (habiaPendiente) {
+      // Solo se descarta la foto que aún no subió; la del servidor (si hay) vuelve a mostrarse.
+      await cargarFotoRegistro(ordenId.value, form.value.fotoRegistro);
+      ctx.persistirLocal();
       return;
     }
     if (!ordenId.value || !form.value.fotoRegistro) return;
@@ -159,11 +161,13 @@ export function usePasoRecepcion(ctx) {
   };
 
   const quitarSolicitud = async () => {
+    const habiaPendiente = !!archivoSolicitud.value;
     archivoSolicitud.value = null;
     await borrarFotoLocal(claveFotoSolicitud()).catch(() => {});
-    if (!form.value.fotoSolicitud && fotoSolicitudSrc.value?.startsWith('blob:')) {
-      URL.revokeObjectURL(fotoSolicitudSrc.value);
-      fotoSolicitudSrc.value = '';
+    if (habiaPendiente) {
+      // Solo se descarta la foto que aún no subió; la del servidor (si hay) vuelve a mostrarse.
+      await cargarFotoSolicitud(ordenId.value, form.value.fotoSolicitud);
+      ctx.persistirLocal();
       return;
     }
     if (!ordenId.value || !form.value.fotoSolicitud) return;
