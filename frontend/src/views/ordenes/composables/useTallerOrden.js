@@ -91,7 +91,11 @@ const estadoAntes = ref(ESTADO.ACEPTADO);
       && !String(form.value.numeroFactura || '').trim()
   );
 
+  // Ruta que el servidor tiene guardada por tipo; sirve para volver a ella si una subida es rechazada.
+  const rutasServidor = { registro: null, desarrollo: null };
+
   const cargarFoto = async (tipo, ruta) => {
+    rutasServidor[tipo] = ruta || null;
     if (fotos.value[tipo]) URL.revokeObjectURL(fotos.value[tipo]);
     fotos.value[tipo] = '';
     if (!ruta) return;
@@ -124,7 +128,11 @@ const estadoAntes = ref(ESTADO.ACEPTADO);
       );
     } catch (e) {
       const status = e.response?.status;
-      if (status && status < 500) await borrarFotoTaller(claveFoto(tipo)).catch(() => {});
+      if (status && status < 500) {
+        // Rechazo definitivo (formato, tamaño, permisos): no reintentar y volver a mostrar la foto real.
+        await borrarFotoTaller(claveFoto(tipo)).catch(() => {});
+        await cargarFoto(tipo, rutasServidor[tipo]);
+      }
       notify.error('No se pudo subir la foto', e.response?.data?.message);
     } finally {
       subiendoFoto.value = '';
@@ -141,6 +149,7 @@ const estadoAntes = ref(ESTADO.ACEPTADO);
       await ordenService.quitarFoto(route.params.id, 'desarrollo');
       if (fotos.value.desarrollo) URL.revokeObjectURL(fotos.value.desarrollo);
       fotos.value.desarrollo = '';
+      rutasServidor.desarrollo = null;
     } catch (e) {
       notify.error('No se pudo quitar', e.response?.data?.message);
     } finally {
@@ -155,6 +164,7 @@ const estadoAntes = ref(ESTADO.ACEPTADO);
       await ordenService.quitarFoto(route.params.id, 'registro');
       if (fotos.value.registro) URL.revokeObjectURL(fotos.value.registro);
       fotos.value.registro = '';
+      rutasServidor.registro = null;
     } catch (e) {
       notify.error('No se pudo quitar', e.response?.data?.message);
     } finally {

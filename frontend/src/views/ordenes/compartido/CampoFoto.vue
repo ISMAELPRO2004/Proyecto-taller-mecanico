@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Camera, ImagePlus, Trash2, Lock } from 'lucide-vue-next';
+import { comprimirImagen } from '../../../utils/comprimirImagen.js';
 
 const props = defineProps({
   titulo: { type: String, required: true },
@@ -56,10 +57,11 @@ const abrirCamara = () => {
   inputCamaraRef.value?.click();
 };
 
-const onArchivo = (event) => {
-  const file = event.target.files?.[0];
+const onArchivo = async (event) => {
+  const original = event.target.files?.[0];
   event.target.value = '';
-  if (!file) return;
+  if (!original) return;
+  const file = await comprimirImagen(original);
   if (localUrl.value) URL.revokeObjectURL(localUrl.value);
   localUrl.value = URL.createObjectURL(file);
   emit('seleccionar', file);
