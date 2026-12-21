@@ -80,7 +80,7 @@ services:
     networks:
       - lyer_net
     healthcheck:
-      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/"]
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/nginx-salud"]
       interval: 20s
       timeout: 5s
       retries: 5
